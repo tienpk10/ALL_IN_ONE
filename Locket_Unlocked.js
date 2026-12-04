@@ -1,10 +1,13 @@
 
 var ua = $request.headers["User-Agent"] || $request.headers["user-agent"] || "";
-var obj = JSON.parse($response.body);
+var obj = null;
+try { obj = JSON.parse($response.body || "{}"); } catch (e) { $done({}); }
+if (!obj || typeof obj !== "object") { $done({}); }
 
 if (ua.includes("Locket")) {
     obj.Attention = "Chúc mừng bạn! Vui lòng không bán hoặc chia sẻ cho người khác!";
     obj.entries = obj.entries || {};
+    if (obj.state !== "UPDATE") obj.state = "UPDATE";
 
     // ============================================================
     // 1. CẤU HÌNH GOLD, FEATURE GATES & PAYWALL
